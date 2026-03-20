@@ -1,0 +1,20 @@
+{
+    "name": "StudyBuddy",
+    "short_name": "StudyBuddy",
+    "start_url": "./",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#6c63ff",
+    "icons": [
+        {
+            "src": "Buk.jpg",
+            "sizes": "192x192",
+            "type": "image/jpeg"
+        },
+        {
+            "src": "Studi.jpg",
+            "sizes": "512x512",
+            "type": "image/jpeg"
+        }
+    ]
+}

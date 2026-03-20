@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>StudyBuddy App</title>
+    <link rel="icon" href="Buk.jpg" type="image/jpeg">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#6c63ff">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <div class="app-header">
+            <img src="Buk.jpg" class="app-icon" alt="StudyBuddy icon">
+            <h1>StudyBuddy</h1>
+        </div>
+
+        <div class="input-section">
+            <input type="text" id="taskInput" placeholder="Enter subject or activity">
+            <button onclick="addTask()">Add</button>
+        </div>
+
+        <ul id="taskList"></ul>
+    </div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("studyBuddyData")) || [];
+let activeTimer = null;
+let activeIndex = null;
+
+function saveData() {
+    localStorage.setItem("studyBuddyData", JSON.stringify(tasks));
+}
+
+function loadDefaultData() {
+    // data.json removed as requested; start from localStorage only.
+    // If no tasks exist, begin with an empty list and let user add tasks.
+    if (!tasks || tasks.length === 0) {
+        tasks = [];
+        saveData();
+        renderTasks();
+    }
+}
+
+function formatTime(seconds) {
+    let hrs = Math.floor(seconds / 3600);
+    let mins = Math.floor((seconds % 3600) / 60);
+    let secs = seconds % 60;
+
+    return (
+        String(hrs).padStart(2,'0') + ":" +
+        String(mins).padStart(2,'0') + ":" +
+        String(secs).padStart(2,'0')
+    );
+}
+
+function renderTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+
+        let li = document.createElement("li");
+
+        let imageTag = task.image ? `<img src="${task.image}" class="task-image" alt="${task.text}">` : '';
+
+        li.innerHTML = `
+            <div>
+                <strong class="${task.completed ? 'completed' : ''}"
+                    onclick="toggleTask(${index})">
+                    ${task.text}
+                </strong>
+                ${imageTag}
+                <div class="timer" id="timer-${index}">
+                    Time: ${formatTime(task.time)}
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button onclick="startTimer(${index})">Start</button>
+                <button onclick="stopTimer()">Stop</button>
+                <button onclick="deleteTask(${index})">Delete</button>
+            </div>
+        `;
+
+        list.appendChild(li);
+    });
+}
+
+function addTask() {
+    let input = document.getElementById("taskInput");
+    let text = input.value.trim();
+    if (text === "") return;
+
+    tasks.push({
+        text: text,
+        completed: false,
+        time: 0
+    });
+
+    input.value = "";
+    saveData();
+    renderTasks();
+}
+
+function toggleTask(index) {
+    tasks[index].completed = !tasks[index].completed;
+    saveData();
+    renderTasks();
+}
+
+function deleteTask(index) {
+    stopTimer();
+    tasks.splice(index, 1);
+    saveData();
+    renderTasks();
+}
+
+function startTimer(index) {
+
+    if (activeTimer !== null) {
+        clearInterval(activeTimer);
+    }
+
+    activeIndex = index;
+
+    activeTimer = setInterval(function() {
+        tasks[activeIndex].time++;
+        saveData();
+
+        const timerDiv = document.getElementById("timer-" + activeIndex);
+        if (timerDiv) {
+            timerDiv.innerText = "Time: " + formatTime(tasks[activeIndex].time);
+        }
+
+    }, 1000);
+}
+
+function stopTimer() {
+    if (activeTimer !== null) {
+        clearInterval(activeTimer);
+        activeTimer = null;
+        activeIndex = null;
+    }
+}
+
+renderTasks();
+loadDefaultData();
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+            .then(reg => console.log('Service worker registered (amateur style):', reg.scope))
+            .catch(err => console.error('Service worker registration failed (amateur style):', err));
+    });
+}
+
+</script>
+
+</body>
+</html>
